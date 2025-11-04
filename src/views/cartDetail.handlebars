@@ -1,0 +1,12 @@
+<h1>Carrito</h1>
+
+<ul>
+  {{#each cart.products}}
+    <li>
+      <strong>{{product.title}}</strong> - ${{product.price}}<br />
+      {{product.description}}<br />
+      Cantidad: {{quantity}}<br />
+      Categoría: {{product.category}}<br />
+    </li>
+  {{/each}}
+</ul>

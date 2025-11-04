@@ -1,24 +1,27 @@
 import { Router } from 'express';
-import CartManager from '../managers/CartManager.js';
+import CartDAO from '../dao/CartDAO.js';
 
 const router = Router();
-const cartManager = new CartManager('./src/data/carts.json');
+const cartDAO = new CartDAO();
 
-router.post('/', async (req, res) => {
-  const newCart = await cartManager.createCart();
-  res.status(201).json(newCart);
+router.post('/:cid/product/:pid', async (req, res) => {
+  try {
+    const updatedCart = await cartDAO.addProductToCart(req.params.cid, req.params.pid);
+    if (!updatedCart) return res.status(404).send('Carrito no encontrado');
+    res.redirect(`/carts/${req.params.cid}`);
+  } catch (error) {
+    res.status(500).send('Error al agregar producto al carrito');
+  }
 });
 
 router.get('/:cid', async (req, res) => {
-  const cart = await cartManager.getCartById(req.params.cid);
-  if (!cart) return res.status(404).json({ error: 'Carrito no encontrado' });
-  res.json(cart);
-});
-
-router.post('/:cid/product/:pid', async (req, res) => {
-  const updatedCart = await cartManager.addProductToCart(req.params.cid, req.params.pid);
-  if (!updatedCart) return res.status(404).json({ error: 'Carrito no encontrado' });
-  res.json(updatedCart);
+  try {
+    const cart = await cartDAO.getCartById(req.params.cid);
+    if (!cart) return res.status(404).send('Carrito no encontrado');
+    res.render('cartDetail', { cart });
+  } catch (error) {
+    res.status(500).send('Error al obtener el carrito');
+  }
 });
 
 export default router;
